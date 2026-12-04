@@ -60,15 +60,20 @@ function rowsToSongs(rows) {
     }
 
     const headings = rows[0].map((heading) => heading.trim().toLowerCase());
-    const songColumn = headings.indexOf("song");
-    const artistColumn = headings.indexOf("artist");
+    let songColumn = headings.indexOf("song");
+    let artistColumn = headings.indexOf("artist");
+    let firstDataRow = 1;
 
+    // No "Song"/"Artist" header row: assume column A is the song, column B the artist,
+    // and that the first row is already data.
     if (songColumn === -1 || artistColumn === -1) {
-        throw new Error('The CSV needs columns named "Song" and "Artist".');
+        songColumn = 0;
+        artistColumn = 1;
+        firstDataRow = 0;
     }
 
     return rows
-        .slice(1)
+        .slice(firstDataRow)
         .map((row) => ({
             song: (row[songColumn] || "").trim(),
             artist: (row[artistColumn] || "").trim()
